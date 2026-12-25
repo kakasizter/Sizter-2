@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Sizter</title>
+
+<style>
+:root {
+  --bg:#080808;
+  --panel:#151515;
+  --accent:#54e88a;
+  --text:#ffffff;
+  --muted:#999999;
+  --button-text:#080808;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+header {
+  height:65px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #222;
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  z-index:5;
+}
+.logo {
+  color:var(--accent);
+  font-size:27px;
+  font-weight:900;
+}
+.icon-btn {
+  background:transparent;
+  color:var(--accent);
+  border:0;
+  font-size:23px;
+}
+main {
+  max-width:650px;
+  margin:auto;
+  padding:18px 14px 95px;
+}
+.page {display:none}
+.page.active {display:block}
+h2 {font-size:19px}
+.muted {color:var(--muted)}
+button.primary {
+  background:var(--accent);
+  color:var(--button-text);
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  font-weight:bold;
+}
+.videos-row {
+  display:flex;
+  overflow-x:auto;
+  gap:12px;
+  padding:5px 0 16px;
+}
+.video-card {
+  min-width:145px;
+  height:190px;
+  border-radius:13px;
+  background:#202820;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.video-card img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  position:absolute;
+}
+.video-card span {
+  z-index:1;
+  background:#0009;
+  padding:7px;
+  border-radius:8px;
+}
+.post,.panel {
+  background:var(--panel);
+  border-radius:13px;
+  padding:15px;
+  margin:13px 0;
+}
+.post img {
+  width:100%;
+  border-radius:10px;
+  margin-top:10px;
+}
+.post-actions {
+  display:flex;
+  gap:20px;
+  margin-top:13px;
+}
+.post-actions button {
+  border:0;
+  background:transparent;
+  color:var(--accent);
+}
+textarea,.field {
+  width:100%;
+  background:#080808;
+  color:white;
+  border:1px solid #333;
+  border-radius:9px;
+  padding:12px;
+  margin:7px 0;
+}
+textarea {min-height:95px;resize:vertical}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#111;
+  border-top:1px solid #292929;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 3px;
+  z-index:10;
+}
+nav button {
+  background:none;
+  border:0;
+  color:#aaa;
+  font-size:11px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+nav button b {font-size:21px}
+nav button.selected {color:var(--accent)}
+.banner {
+  width:100%;
+  aspect-ratio:3/1;
+  background:#1d3928;
+  border-radius:12px;
+  object-fit:cover;
+}
+.avatar {
+  width:86px;
+  height:86px;
+  border-radius:50%;
+  border:3px solid var(--accent);
+  object-fit:cover;
+  background:#222;
+  margin-top:-43px;
+  position:relative;
+  margin-left:15px;
+}
+.profile-buttons {
+  display:flex;
+  gap:9px;
+  margin:15px 0;
+}
+.profile-buttons button {flex:1}
+input[type=file] {display:none}
+.video-feed {
+  height:65vh;
+  min-height:420px;
+  background:#181f19;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:12px 0;
+  overflow:hidden;
+  position:relative;
+}
+.video-feed video {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:black;
+}
+.video-controls {
+  position:absolute;
+  right:12px;
+  bottom:15px;
+  display:grid;
+  gap:12px;
+}
+.video-controls button {
+  background:#54e88a;
+  border:0;
+  border-radius:50%;
+  width:43px;
+  height:43px;
+}
+.auth {
+  max-width:400px;
+  margin:35px auto;
+  padding:22px;
+}
+.auth h1 {color:var(--accent);text-align:center}
+.auth button {width:100%;margin:7px 0}
+hr {border:0;border-top:1px solid #333;margin:17px 0}
+.small {font-size:12px;color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">sizter.</div>
+  <button class="icon-btn" onclick="showPage('settings')">⚙</button>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+  <h2>Vídeos curtos</h2>
+  <div class="videos-row" id="videoRow">
+    <div class="video-card"><span>▶ Vídeos</span></div>
+    <div class="video-card"><span>▶ Descobrir</span></div>
+    <div class="video-card"><span>▶ Comunidade</span></div>
+  </div>
+  <hr>
+  <h2>Publicações</h2>
+  <div id="feed"></div>
+</section>
+
+<section id="videos" class="page">
+  <h2>Vídeos</h2>
+  <p class="muted">Descubra conteúdos da comunidade.</p>
+  <div id="videoFeed"></div>
+</section>
+
+<section id="create" class="page">
+  <h2>Criar publicação</h2>
+  <div class="panel">
+    <textarea id="postText" placeholder="O que está acontecendo?"></textarea>
+    <label class="primary" style="display:inline-block;padding:12px;border-radius:9px">
+      Escolher foto
+      <input type="file" id="postImage" accept="image/*">
+    </label>
+    <button class="primary" onclick="publishPost()">Publicar</button>
+  </div>
+  <div class="panel">
+    <h3>Publicar vídeo curto</h3>
+    <input class="field" type="file" id="videoFile" accept="video/*">
+    <button class="primary" onclick="publishVideo()">Adicionar vídeo</button>
+  </div>
+</section>
+
+<section id="reposts" class="page">
+  <h2>Republicados</h2>
+  <div id="repostFeed">
+    <p class="muted">Suas republicações aparecerão aqui.</p>
+  </div>
+</section>
+
+<section id="profile" class="page">
+  <h2>Meu perfil</h2>
+  <img id="bannerPreview" class="banner" alt="Banner do perfil">
+  <img id="avatarPreview" class="avatar" alt="Foto de perfil">
+  <div class="panel">
+    <h3 id="profileName">Meu perfil</h3>
+    <p class="muted" id="profileUser">@usuario</p>
+    <div class="profile-buttons">
+      <button class="primary" onclick="document.getElementById('avatarFile').click()">Mudar foto</button>
+      <button class="primary" onclick="document.getElementById('bannerFile').click()">Colocar banner</button>
+    </div>
+    <input type="file" id="avatarFile" accept="image/*">
+    <input type="file" id="bannerFile" accept="image/*">
+    <p class="small">Banner recomendado: proporção 3:1.</p>
+  </div>
+  <div class="panel">
+    <h3>Minhas publicações</h3>
+    <div id="myPosts"></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h2>Configurações</h2>
+  <div class="panel">
+    <h3>Aparência</h3>
+    <p class="muted">Escolha a identidade do seu Sizter.</p>
+    <button class="primary" onclick="setTheme('green')">Verde + Preto</button>
+    <button class="primary" onclick="setTheme('pink')">Rosa + Azul</button>
+    <button class="primary" onclick="setTheme('red')">Vermelho + Preto</button>
+  </div>
+  <div class="panel">
+    <h3>Conta</h3>
+    <p class="muted">O cadastro e o login serão conectados ao Firebase na próxima etapa.</p>
+    <button class="primary" onclick="showPage('login')">Entrar / Criar conta</button>
+  </div>
+</section>
+
+<section id="login" class="page">
+  <div class="auth">
+    <h1>sizter.</h1>
+    <p class="muted" style="text-align:center">Sua comunidade. Seu espaço.</p>
+    <button class="primary" onclick="googleLogin()">Continuar com Google</button>
+    <hr>
+    <h3>Criar conta</h3>
+    <input class="field" id="newName" placeholder="Nome de usuário">
+    <input class="field" id="newEmail" type="email" placeholder="E-mail">
+    <input class="field" id="newPassword" type="password" placeholder="Senha">
+    <button class="primary" onclick="register()">Criar conta</button>
+    <hr>
+    <h3>Já tenho uma conta</h3>
+    <input class="field" id="loginEmail" type="email" placeholder="E-mail">
+    <input class="field" id="loginPassword" type="password" placeholder="Senha">
+    <button class="primary" onclick="login()">Entrar</button>
+    <p class="small">Autenticação real será ativada com Firebase. Esta tela ainda é uma demonstração.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="selected" onclick="showPage('home',this)"><b>⌂</b>Início</button>
+  <button onclick="showPage('videos',this)"><b>▶</b>Vídeos</button>
+  <button onclick="showPage('create',this)"><b>＋</b>Criar</button>
+  <button onclick="showPage('reposts',this)"><b>⟳</b>Reposts</button>
+  <button onclick="showPage('profile',this)"><b>◉</b>Perfil</button>
+</nav>
+
+<script>
+let posts = [];
+let videos = [];
+let reposts = [];
+let currentUser = null;
+
+function showPage(id,btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+  if(btn) btn.classList.add('selected');
+}
+
+function setTheme(theme) {
+  const root=document.documentElement;
+  if(theme==='pink') {
+    root.style.setProperty('--bg','#101827');
+    root.style.setProperty('--panel','#1b2940');
+    root.style.setProperty('--accent','#f08bc9');
+    root.style.setProperty('--text','#ffffff');
+  } else if(theme==='red') {
+    root.style.setProperty('--bg','#080808');
+    root.style.setProperty('--panel','#191919');
+    root.style.setProperty('--accent','#ef3838');
+  } else {
+    root.style.setProperty('--bg','#080808');
+    root.style.setProperty('--panel','#151515');
+    root.style.setProperty('--accent','#54e88a');
+  }
+}
+
+function publishPost() {
+  if(!currentUser) return alert('Faça login para publicar.');
+  const text=document.getElementById('postText').value.trim();
+  const file=document.getElementById('postImage').files[0];
+  if(!text && !file) return alert('Escreva algo ou escolha uma foto.');
+  const post={text,author:currentUser.name,image:file?URL.createObjectURL(file):null};
+  posts.unshift(post);
+  renderPosts();
+  document.getElementById('postText').value='';
+  document.getElementById('postImage').value='';
+  showPage('home');
+}
+
+function renderPosts() {
+  const html=posts.map((p,i)=>`
+    <article class="post">
+      <b>${escapeHTML(p.author)}</b>
+      <p>${escapeHTML(p.text)}</p>
+      ${p.image?`<img src="${p.image}" alt="Imagem da publicação">`:''}
+      <div class="post-actions">
+        <button onclick="likePost(${i},this)">♡ Curtir</button>
+        <button onclick="commentPost()">Comentar</button>
+        <button onclick="repost(${i})">⟳ Repostar</button>
+        <button onclick="sharePost(${i})">Compartilhar</button>
+      </div>
+    </article>`).join('');
+  document.getElementById('feed').innerHTML=html||'<p class="muted">Ainda não existem publicações.</p>';
+  document.getElementById('myPosts').innerHTML=html||'<p class="muted">Nenhuma publicação ainda.</p>';
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function likePost(i,btn) {
+  btn.textContent=btn.textContent.includes('♥')?'♡ Curtir':'♥ Curtido';
+}
+
+function commentPost() {
+  if(!currentUser) return alert('Faça login para comentar.');
+  alert('Os comentários serão ativados na próxima etapa.');
+}
+
+function repost(i) {
+  if(!currentUser) return alert('Faça login para republicar.');
+  reposts.unshift(posts[i]);
+  document.getElementById('repostFeed').innerHTML=reposts.map(p=>`<div class="post"><b>${escapeHTML(p.author)}</b><p>${escapeHTML(p.text)}</p></div>`).join('');
+}
+
+function sharePost(i) {
+  if(navigator.share) navigator.share({title:'Sizter',text:posts[i].text});
+  else alert('Compartilhamento não disponível neste navegador.');
+}
+
+function publishVideo() {
+  if(!currentUser) return alert('Faça login para publicar vídeos.');
+  const file=document.getElementById('videoFile').files[0];
+  if(!file) return alert('Escolha um vídeo primeiro.');
+  const url=URL.createObjectURL(file);
+  videos.unshift({url,author:currentUser.name});
+  renderVideos();
+  showPage('videos');
+}
+
+function renderVideos() {
+  const html=videos.map(v=>`
+    <div class="video-feed">
+      <video src="${v.url}" controls playsinline loop></video>
+      <div class="video-controls">
+        <button onclick="alert('Curtidas serão conectadas ao banco de dados.')">♥</button>
+        <button onclick="alert('Comentários serão ativados em breve.')">☏</button>
+        <button onclick="alert('Republicações serão conectadas em breve.')">⟳</button>
+        <button onclick="shareVideo()">↗</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('videoFeed').innerHTML=html||'<p class="muted">Ainda não existem vídeos.</p>';
+  document.getElementById('videoRow').innerHTML=videos.map(v=>`
+    <div class="video-card" onclick="showPage('videos')">
+      <video src="${v.url}" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+      <span>▶</span>
+    </div>`).join('')||'<p class="muted">Seus vídeos aparecerão aqui.</p>';
+}
+
+function shareVideo() {
+  alert('Compartilhamento de vídeos será conectado em breve.');
+}
+
+function register() {
+  alert('O cadastro real será ativado pelo Firebase. Não use seus dados reais nesta demonstração.');
+}
+
+function login() {
+  alert('O login real será ativado pelo Firebase.');
+}
+
+function googleLogin() {
+  alert('O acesso Google será ativado pelo Firebase.');
+}
+
+function previewImage(input,target) {
+  input.addEventListener('change',()=>{
+    const file=input.files[0];
+    if(file) document.getElementById(target).src=URL.createObjectURL(file);
+  });
+}
+
+previewImage(document.getElementById('avatarFile'),'avatarPreview');
+previewImage(document.getElementById('bannerFile'),'bannerPreview');
+
+renderPosts();
+renderVideos();
+</s
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Sizter</title>
+
+<style>
+:root {
+  --bg:#080808;
+  --panel:#151515;
+  --accent:#54e88a;
+  --text:#ffffff;
+  --muted:#999999;
+  --button-text:#080808;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+button,input,textarea {font:inherit}
+button {cursor:pointer}
+header {
+  height:65px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #222;
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  z-index:5;
+}
+.logo {
+  color:var(--accent);
+  font-size:27px;
+  font-weight:900;
+}
+.icon-btn {
+  background:transparent;
+  color:var(--accent);
+  border:0;
+  font-size:23px;
+}
+main {
+  max-width:650px;
+  margin:auto;
+  padding:18px 14px 95px;
+}
+.page {display:none}
+.page.active {display:block}
+h2 {font-size:19px}
+.muted {color:var(--muted)}
+button.primary {
+  background:var(--accent);
+  color:var(--button-text);
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  font-weight:bold;
+}
+.videos-row {
+  display:flex;
+  overflow-x:auto;
+  gap:12px;
+  padding:5px 0 16px;
+}
+.video-card {
+  min-width:145px;
+  height:190px;
+  border-radius:13px;
+  background:#202820;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.video-card img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  position:absolute;
+}
+.video-card span {
+  z-index:1;
+  background:#0009;
+  padding:7px;
+  border-radius:8px;
+}
+.post,.panel {
+  background:var(--panel);
+  border-radius:13px;
+  padding:15px;
+  margin:13px 0;
+}
+.post img {
+  width:100%;
+  border-radius:10px;
+  margin-top:10px;
+}
+.post-actions {
+  display:flex;
+  gap:20px;
+  margin-top:13px;
+}
+.post-actions button {
+  border:0;
+  background:transparent;
+  color:var(--accent);
+}
+textarea,.field {
+  width:100%;
+  background:#080808;
+  color:white;
+  border:1px solid #333;
+  border-radius:9px;
+  padding:12px;
+  margin:7px 0;
+}
+textarea {min-height:95px;resize:vertical}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#111;
+  border-top:1px solid #292929;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 3px;
+  z-index:10;
+}
+nav button {
+  background:none;
+  border:0;
+  color:#aaa;
+  font-size:11px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+nav button b {font-size:21px}
+nav button.selected {color:var(--accent)}
+.banner {
+  width:100%;
+  aspect-ratio:3/1;
+  background:#1d3928;
+  border-radius:12px;
+  object-fit:cover;
+}
+.avatar {
+  width:86px;
+  height:86px;
+  border-radius:50%;
+  border:3px solid var(--accent);
+  object-fit:cover;
+  background:#222;
+  margin-top:-43px;
+  position:relative;
+  margin-left:15px;
+}
+.profile-buttons {
+  display:flex;
+  gap:9px;
+  margin:15px 0;
+}
+.profile-buttons button {flex:1}
+input[type=file] {display:none}
+.video-feed {
+  height:65vh;
+  min-height:420px;
+  background:#181f19;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:12px 0;
+  overflow:hidden;
+  position:relative;
+}
+.video-feed video {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:black;
+}
+.video-controls {
+  position:absolute;
+  right:12px;
+  bottom:15px;
+  display:grid;
+  gap:12px;
+}
+.video-controls button {
+  background:#54e88a;
+  border:0;
+  border-radius:50%;
+  width:43px;
+  height:43px;
+}
+.auth {
+  max-width:400px;
+  margin:35px auto;
+  padding:22px;
+}
+.auth h1 {color:var(--accent);text-align:center}
+.auth button {width:100%;margin:7px 0}
+hr {border:0;border-top:1px solid #333;margin:17px 0}
+.small {font-size:12px;color:var(--muted)}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">sizter.</div>
+  <button class="icon-btn" onclick="showPage('settings')">⚙</button>
+</header>
+
+<main>
+
+<section id="home" class="page active">
+  <h2>Vídeos curtos</h2>
+  <div class="videos-row" id="videoRow">
+    <div class="video-card"><span>▶ Vídeos</span></div>
+    <div class="video-card"><span>▶ Descobrir</span></div>
+    <div class="video-card"><span>▶ Comunidade</span></div>
+  </div>
+  <hr>
+  <h2>Publicações</h2>
+  <div id="feed"></div>
+</section>
+
+<section id="videos" class="page">
+  <h2>Vídeos</h2>
+  <p class="muted">Descubra conteúdos da comunidade.</p>
+  <div id="videoFeed"></div>
+</section>
+
+<section id="create" class="page">
+  <h2>Criar publicação</h2>
+  <div class="panel">
+    <textarea id="postText" placeholder="O que está acontecendo?"></textarea>
+    <label class="primary" style="display:inline-block;padding:12px;border-radius:9px">
+      Escolher foto
+      <input type="file" id="postImage" accept="image/*">
+    </label>
+    <button class="primary" onclick="publishPost()">Publicar</button>
+  </div>
+  <div class="panel">
+    <h3>Publicar vídeo curto</h3>
+    <input class="field" type="file" id="videoFile" accept="video/*">
+    <button class="primary" onclick="publishVideo()">Adicionar vídeo</button>
+  </div>
+</section>
+
+<section id="reposts" class="page">
+  <h2>Republicados</h2>
+  <div id="repostFeed">
+    <p class="muted">Suas republicações aparecerão aqui.</p>
+  </div>
+</section>
+
+<section id="profile" class="page">
+  <h2>Meu perfil</h2>
+  <img id="bannerPreview" class="banner" alt="Banner do perfil">
+  <img id="avatarPreview" class="avatar" alt="Foto de perfil">
+  <div class="panel">
+    <h3 id="profileName">Meu perfil</h3>
+    <p class="muted" id="profileUser">@usuario</p>
+    <div class="profile-buttons">
+      <button class="primary" onclick="document.getElementById('avatarFile').click()">Mudar foto</button>
+      <button class="primary" onclick="document.getElementById('bannerFile').click()">Colocar banner</button>
+    </div>
+    <input type="file" id="avatarFile" accept="image/*">
+    <input type="file" id="bannerFile" accept="image/*">
+    <p class="small">Banner recomendado: proporção 3:1.</p>
+  </div>
+  <div class="panel">
+    <h3>Minhas publicações</h3>
+    <div id="myPosts"></div>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h2>Configurações</h2>
+  <div class="panel">
+    <h3>Aparência</h3>
+    <p class="muted">Escolha a identidade do seu Sizter.</p>
+    <button class="primary" onclick="setTheme('green')">Verde + Preto</button>
+    <button class="primary" onclick="setTheme('pink')">Rosa + Azul</button>
+    <button class="primary" onclick="setTheme('red')">Vermelho + Preto</button>
+  </div>
+  <div class="panel">
+    <h3>Conta</h3>
+    <p class="muted">O cadastro e o login serão conectados ao Firebase na próxima etapa.</p>
+    <button class="primary" onclick="showPage('login')">Entrar / Criar conta</button>
+  </div>
+</section>
+
+<section id="login" class="page">
+  <div class="auth">
+    <h1>sizter.</h1>
+    <p class="muted" style="text-align:center">Sua comunidade. Seu espaço.</p>
+    <button class="primary" onclick="googleLogin()">Continuar com Google</button>
+    <hr>
+    <h3>Criar conta</h3>
+    <input class="field" id="newName" placeholder="Nome de usuário">
+    <input class="field" id="newEmail" type="email" placeholder="E-mail">
+    <input class="field" id="newPassword" type="password" placeholder="Senha">
+    <button class="primary" onclick="register()">Criar conta</button>
+    <hr>
+    <h3>Já tenho uma conta</h3>
+    <input class="field" id="loginEmail" type="email" placeholder="E-mail">
+    <input class="field" id="loginPassword" type="password" placeholder="Senha">
+    <button class="primary" onclick="login()">Entrar</button>
+    <p class="small">Autenticação real será ativada com Firebase. Esta tela ainda é uma demonstração.</p>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <button class="selected" onclick="showPage('home',this)"><b>⌂</b>Início</button>
+  <button onclick="showPage('videos',this)"><b>▶</b>Vídeos</button>
+  <button onclick="showPage('create',this)"><b>＋</b>Criar</button>
+  <button onclick="showPage('reposts',this)"><b>⟳</b>Reposts</button>
+  <button onclick="showPage('profile',this)"><b>◉</b>Perfil</button>
+</nav>
+
+<script>
+let posts = [];
+let videos = [];
+let reposts = [];
+let currentUser = null;
+
+function showPage(id,btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('selected'));
+  if(btn) btn.classList.add('selected');
+}
+
+function setTheme(theme) {
+  const root=document.documentElement;
+  if(theme==='pink') {
+    root.style.setProperty('--bg','#101827');
+    root.style.setProperty('--panel','#1b2940');
+    root.style.setProperty('--accent','#f08bc9');
+    root.style.setProperty('--text','#ffffff');
+  } else if(theme==='red') {
+    root.style.setProperty('--bg','#080808');
+    root.style.setProperty('--panel','#191919');
+    root.style.setProperty('--accent','#ef3838');
+  } else {
+    root.style.setProperty('--bg','#080808');
+    root.style.setProperty('--panel','#151515');
+    root.style.setProperty('--accent','#54e88a');
+  }
+}
+
+function publishPost() {
+  if(!currentUser) return alert('Faça login para publicar.');
+  const text=document.getElementById('postText').value.trim();
+  const file=document.getElementById('postImage').files[0];
+  if(!text && !file) return alert('Escreva algo ou escolha uma foto.');
+  const post={text,author:currentUser.name,image:file?URL.createObjectURL(file):null};
+  posts.unshift(post);
+  renderPosts();
+  document.getElementById('postText').value='';
+  document.getElementById('postImage').value='';
+  showPage('home');
+}
+
+function renderPosts() {
+  const html=posts.map((p,i)=>`
+    <article class="post">
+      <b>${escapeHTML(p.author)}</b>
+      <p>${escapeHTML(p.text)}</p>
+      ${p.image?`<img src="${p.image}" alt="Imagem da publicação">`:''}
+      <div class="post-actions">
+        <button onclick="likePost(${i},this)">♡ Curtir</button>
+        <button onclick="commentPost()">Comentar</button>
+        <button onclick="repost(${i})">⟳ Repostar</button>
+        <button onclick="sharePost(${i})">Compartilhar</button>
+      </div>
+    </article>`).join('');
+  document.getElementById('feed').innerHTML=html||'<p class="muted">Ainda não existem publicações.</p>';
+  document.getElementById('myPosts').innerHTML=html||'<p class="muted">Nenhuma publicação ainda.</p>';
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function likePost(i,btn) {
+  btn.textContent=btn.textContent.includes('♥')?'♡ Curtir':'♥ Curtido';
+}
+
+function commentPost() {
+  if(!currentUser) return alert('Faça login para comentar.');
+  alert('Os comentários serão ativados na próxima etapa.');
+}
+
+function repost(i) {
+  if(!currentUser) return alert('Faça login para republicar.');
+  reposts.unshift(posts[i]);
+  document.getElementById('repostFeed').innerHTML=reposts.map(p=>`<div class="post"><b>${escapeHTML(p.author)}</b><p>${escapeHTML(p.text)}</p></div>`).join('');
+}
+
+function sharePost(i) {
+  if(navigator.share) navigator.share({title:'Sizter',text:posts[i].text});
+  else alert('Compartilhamento não disponível neste navegador.');
+}
+
+function publishVideo() {
+  if(!currentUser) return alert('Faça login para publicar vídeos.');
+  const file=document.getElementById('videoFile').files[0];
+  if(!file) return alert('Escolha um vídeo primeiro.');
+  const url=URL.createObjectURL(file);
+  videos.unshift({url,author:currentUser.name});
+  renderVideos();
+  showPage('videos');
+}
+
+function renderVideos() {
+  const html=videos.map(v=>`
+    <div class="video-feed">
+      <video src="${v.url}" controls playsinline loop></video>
+      <div class="video-controls">
+        <button onclick="alert('Curtidas serão conectadas ao banco de dados.')">♥</button>
+        <button onclick="alert('Comentários serão ativados em breve.')">☏</button>
+        <button onclick="alert('Republicações serão conectadas em breve.')">⟳</button>
+        <button onclick="shareVideo()">↗</button>
+      </div>
+    </div>`).join('');
+  document.getElementById('videoFeed').innerHTML=html||'<p class="muted">Ainda não existem vídeos.</p>';
+  document.getElementById('videoRow').innerHTML=videos.map(v=>`
+    <div class="video-card" onclick="showPage('videos')">
+      <video src="${v.url}" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>
+      <span>▶</span>
+    </div>`).join('')||'<p class="muted">Seus vídeos aparecerão aqui.</p>';
+}
+
+function shareVideo() {
+  alert('Compartilhamento de vídeos será conectado em breve.');
+}
+
+function register() {
+  alert('O cadastro real será ativado pelo Firebase. Não use seus dados reais nesta demonstração.');
+}
+
+function login() {
+  alert('O login real será ativado pelo Firebase.');
+}
+
+function googleLogin() {
+  alert('O acesso Google será ativado pelo Firebase.');
+}
+
+function previewImage(input,target) {
+  input.addEventListener('change',()=>{
+    const file=input.files[0];
+    if(file) document.getElementById(target).src=URL.createObjectURL(file);
+  });
+}
+
+previewImage(document.getElementById('avatarFile'),'avatarPreview');
+previewImage(document.getElementById('bannerFile'),'bannerPreview');
+
+renderPosts();
+renderVideos();
+</script>
+
+</body>
+</html>
+cript>
+
+</body>
+</html>
